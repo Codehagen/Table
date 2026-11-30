@@ -20,7 +20,7 @@ export async function subscribe(
   if (!EMAIL.test(email) || email.length > 254)
     return { status: "error", message: "That doesn't look like an email address." }
   if (!sql) {
-    console.info(`[subscribe] ${email}`)
+    console.warn("[subscribe] DATABASE_URL is not set; the address was not stored")
     return { status: "done" }
   }
   try {

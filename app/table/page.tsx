@@ -10,7 +10,7 @@ export default function Page() {
           drag columns, select by dragging, calculate totals.
         </p>
         <code className="demo-install">
-          npx shadcn@latest add https://table.signalt.no/r/record-table.json
+          npx shadcn@latest add https://signalt-table.vercel.app/r/record-table.json
         </code>
       </header>
       <div className="demo-frame">

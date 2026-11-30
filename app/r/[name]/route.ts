@@ -18,7 +18,7 @@ export async function GET(req: Request, ctx: RouteContext<"/r/[name]">) {
 
   const userAgent = req.headers.get("user-agent")?.slice(0, 300) ?? null
   after(async () => {
-    if (!sql) return console.info(`[install] ${name} ${userAgent ?? ""}`)
+    if (!sql) return console.warn(`[install] DATABASE_URL is not set; ${name} not counted`)
     await sql`insert into registry_installs (item, user_agent) values (${name.replace(/\.json$/, "")}, ${userAgent})`.catch(
       (e) => console.error("[install] not logged", e)
     )

@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "record-table",
-  "homepage": "https://table.signalt.no",
+  "homepage": "https://signalt-table.vercel.app",
   "items": [
     {
       "name": "record-table",
