@@ -1,0 +1,92 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "record-table",
+  "homepage": "https://table.signalt.no",
+  "items": [
+    {
+      "name": "record-table",
+      "type": "registry:block",
+      "title": "Record Table",
+      "description": "A spreadsheet-feel data table: inline editing, filters, sorting, column drag and hide, drag-to-select, totals row, context menu and row virtualization.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.17",
+        "@ui-sdk/core@0.1.0-beta.17",
+        "@hugeicons/react@^1.1.10",
+        "@hugeicons/core-free-icons@^4.4.0",
+        "@fontsource-variable/inter"
+      ],
+      "files": [
+        {
+          "path": "registry/record-table/record-table.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/record-table.tsx"
+        },
+        {
+          "path": "registry/record-table/cells.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/cells.tsx"
+        },
+        {
+          "path": "registry/record-table/drag-select.ts",
+          "type": "registry:component",
+          "target": "components/record-table/drag-select.ts"
+        },
+        {
+          "path": "registry/record-table/filters.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/filters.tsx"
+        },
+        {
+          "path": "registry/record-table/footer.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/footer.tsx"
+        },
+        {
+          "path": "registry/record-table/header.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/header.tsx"
+        },
+        {
+          "path": "registry/record-table/hooks.ts",
+          "type": "registry:component",
+          "target": "components/record-table/hooks.ts"
+        },
+        {
+          "path": "registry/record-table/logic.ts",
+          "type": "registry:component",
+          "target": "components/record-table/logic.ts"
+        },
+        {
+          "path": "registry/record-table/option-picker.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/option-picker.tsx"
+        },
+        {
+          "path": "registry/record-table/parts.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/parts.tsx"
+        },
+        {
+          "path": "registry/record-table/record-table.css",
+          "type": "registry:file",
+          "target": "components/record-table/record-table.css"
+        },
+        {
+          "path": "registry/record-table/reorder.ts",
+          "type": "registry:component",
+          "target": "components/record-table/reorder.ts"
+        },
+        {
+          "path": "registry/record-table/types.ts",
+          "type": "registry:component",
+          "target": "components/record-table/types.ts"
+        },
+        {
+          "path": "registry/record-table/virtual.tsx",
+          "type": "registry:component",
+          "target": "components/record-table/virtual.tsx"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,999 @@
+/*
+ * App shell: sidebar and top bar.
+ * Tokens and sizes come from gr8r-studio (src/styles/tokens.css and shell.css),
+ * translated to our classes. Light is default; dark is defined on its own, not inverted.
+ */
+
+/*
+ * Colors in oklch. All neutrals share hue 85 (warm stone), so the scale doesn't
+ * drift between surface and text. Dark mode uses the same hue and flips which
+ * L steps go to which role.
+ * Text roles: --text (body), --text-2 (secondary), --text-3 (labels, hints;
+ * ≥ 4.5:1 on all surfaces). --text-4 is only for icons and decoration (≥ 3:1).
+ */
+.app-shell {
+  --bg: oklch(0.985 0.003 85);
+  --bg-side: oklch(0.964 0.004 85);
+  --surface: oklch(1 0 0);
+  --surface-3: oklch(0.946 0.005 85);
+  --border: oklch(0.928 0.007 85);
+  --border-strong: oklch(0.88 0.01 85);
+  --text: oklch(0.227 0.004 85);
+  --text-2: oklch(0.447 0.01 85);
+  --text-3: oklch(0.515 0.012 85);
+  --text-4: oklch(0.628 0.013 85);
+  /* Brand orange for dots, rings and icons. */
+  --accent: oklch(0.657 0.179 40.4);
+  /* Same orange with lower L, for filled surfaces with white text (4.8:1). */
+  --accent-strong: oklch(0.57 0.17 40.4);
+  --on-accent: oklch(1 0 0);
+  --green: oklch(0.503 0.102 156.4);
+  --amber: oklch(0.679 0.138 75.8);
+  --red: oklch(0.524 0.156 29.2);
+  --shadow-color: oklch(0.227 0.01 85);
+  --shadow-pop:
+    0 12px 32px -8px oklch(from var(--shadow-color) l c h / 0.16),
+    0 2px 6px -2px oklch(from var(--shadow-color) l c h / 0.06),
+    0 0 0 1px var(--border);
+  --shadow-raised:
+    0 1px 2px oklch(from var(--shadow-color) l c h / 0.05),
+    0 0 0 1px var(--border);
+  --scrim: oklch(0.227 0.01 85 / 0.28);
+  /* Tables and sheets: grid, chips, focus and stage colors. */
+  --grid: oklch(0.94 0.005 85);
+  --row-hover: oklch(0.975 0.004 85);
+  --row-selected: oklch(0.965 0.015 255);
+  --chip-bg: oklch(0.955 0.005 85);
+  --chip-border: oklch(0.88 0.01 85);
+  --focus: oklch(0.56 0.17 255); /* selected cell (highlight), not focus ring */
+  /* Keyboard focus: neutral, never the brand color. */
+  --focus-ring: oklch(0.227 0.004 85 / 0.55);
+  /* z-index scale. The table's internal layers (1–6) are isolated in .rec-viewport. */
+  --z-actionbar: 10;
+  --z-sheet: 20;
+  --z-toast: 30;
+  --z-scrim: 39;
+  --z-mnav: 40;
+  /* Modal windows above everything in the shell (the command palette). */
+  --z-dialog: 60;
+  --hue-blue: oklch(0.6 0.14 255);
+  --hue-violet: oklch(0.58 0.15 300);
+  --hue-amber: oklch(0.72 0.14 75);
+  --hue-teal: oklch(0.6 0.1 190);
+  --hue-green: oklch(0.6 0.12 156);
+  --hue-gray: oklch(0.66 0.01 85);
+  --hue-orange: oklch(0.62 0.14 47);
+  --shadow-sheet: -12px 0 32px -12px
+    oklch(from var(--shadow-color) l c h / 0.22);
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 10px;
+  /* Type scale for the shell. Everything below uses these, no loose px. */
+  --fs-2xs: 11px; /* uppercase group titles, counters */
+  --fs-xs: 12px; /* hints, secondary text in menus */
+  --fs: 13.5px; /* default UI text */
+  --fs-lg: 19px; /* page title */
+  --fs-xl: 23px; /* greeting on Home */
+  --side-w: 252px;
+  --side-w-collapsed: 52px;
+  --side-row: 30px;
+  --topbar-h: 46px;
+  --gutter: 24px;
+  /* Motion. See docs/design/bevegelse.md for when each is used. */
+  --ease: cubic-bezier(
+    0.23,
+    1,
+    0.32,
+    1
+  ); /* small UI changes: hover, color, press */
+  --dur: 140ms;
+  --ease-out: cubic-bezier(
+    0.32,
+    0.72,
+    0,
+    1
+  ); /* in/out: sheets, landing, states */
+  --ease-move: cubic-bezier(
+    0.65,
+    0,
+    0.35,
+    1
+  ); /* things that move, the line's loop */
+  --dur-in: 240ms;
+  --dur-out: 180ms;
+
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs);
+  line-height: 1.45;
+  font-synthesis: none;
+}
+
+.dark .app-shell {
+  --bg: oklch(0.217 0.003 85);
+  --bg-side: oklch(0.195 0.003 85);
+  --surface: oklch(0.23 0.003 85);
+  --surface-3: oklch(0.296 0.005 85);
+  --border: oklch(0.289 0.005 85);
+  --border-strong: oklch(0.345 0.006 85);
+  --text: oklch(0.937 0.007 85);
+  --text-2: oklch(0.764 0.01 85);
+  --text-3: oklch(0.674 0.011 85);
+  --text-4: oklch(0.532 0.01 85);
+  --accent: oklch(0.726 0.147 46.7);
+  --accent-strong: oklch(0.726 0.147 46.7);
+  --on-accent: oklch(0.217 0.003 85);
+  --green: oklch(0.717 0.119 157.3);
+  --amber: oklch(0.77 0.13 75.8);
+  --red: oklch(0.7 0.15 29.2);
+  --shadow-color: oklch(0 0 0);
+  --shadow-pop: 0 12px 32px -8px oklch(0 0 0 / 0.5), 0 0 0 1px var(--border);
+  --shadow-raised: none;
+  --scrim: oklch(0 0 0 / 0.55);
+  --grid: oklch(0.27 0.004 85);
+  --row-hover: oklch(0.245 0.003 85);
+  --row-selected: oklch(0.27 0.03 255);
+  --chip-bg: oklch(0.29 0.005 85);
+  --chip-border: oklch(0.38 0.006 85);
+  --focus: oklch(0.68 0.15 255);
+  --focus-ring: oklch(0.937 0.007 85 / 0.6);
+  --hue-blue: oklch(0.7 0.13 255);
+  --hue-violet: oklch(0.7 0.14 300);
+  --hue-amber: oklch(0.78 0.13 75);
+  --hue-teal: oklch(0.72 0.1 190);
+  --hue-green: oklch(0.72 0.12 156);
+  --hue-gray: oklch(0.6 0.01 85);
+  --hue-orange: oklch(0.72 0.13 47);
+  --shadow-sheet: 0 0 0 1px var(--border-strong);
+}
+
+.app-shell[data-collapsed] {
+  grid-template-columns: var(--side-w-collapsed) minmax(0, 1fr);
+}
+
+/*
+ * Sliding sidebar (⌘B, the button at the top). Transform only while moving:
+ * the grid sits in the narrow column, the sidebar lies at full width under the
+ * main surface, and the main surface slides with translateX. When done,
+ * app-shell.tsx switches to the real column width in the same frame
+ * (data-side-anim is removed). In 240ms, out 180ms, --ease-out. Desktop only;
+ * mobile has the drawer below.
+ */
+@media (min-width: 901px) {
+  .app-shell {
+    --side-shift: calc(var(--side-w) - var(--side-w-collapsed));
+  }
+  .app-shell[data-side-anim] {
+    grid-template-columns: var(--side-w-collapsed) minmax(0, 1fr);
+  }
+  .app-shell[data-side-anim] .side {
+    width: var(--side-w);
+  }
+  .app-shell[data-side-anim] .main {
+    position: relative;
+    z-index: 1;
+    background: var(--bg);
+    will-change: transform;
+  }
+  .app-shell[data-side-anim="from-open"] .main {
+    transform: translateX(var(--side-shift));
+  }
+  .app-shell[data-side-anim="opening"] .main {
+    transform: translateX(var(--side-shift));
+    transition: transform var(--dur-in) var(--ease-out);
+  }
+  .app-shell[data-side-anim="closing"] .main {
+    transform: none;
+    transition: transform var(--dur-out) var(--ease-out);
+  }
+}
+
+/* ---------- sidebar ---------- */
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-side);
+  border-inline-end: 1px solid var(--border);
+  user-select: none;
+}
+
+.side-top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 8px 4px;
+}
+
+.ws {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  transition: background var(--dur);
+}
+.ws[data-open] {
+  background: var(--surface-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ws:hover {
+    background: var(--surface-3);
+  }
+}
+.ws-logo {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+/* Dark tile on dark sidebar: a hairline keeps the edge visible. */
+.dark .ws-logo {
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+.ws-name {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.side-scroll {
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 4px 8px 12px;
+  scrollbar-width: none;
+}
+.side-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sgroup {
+  margin-top: 14px;
+}
+.sgroup-h {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sgroup-h .ibtn {
+  margin-inline-start: auto;
+  opacity: 0;
+  transition: opacity var(--dur);
+}
+.sgroup-h .ibtn:focus-visible,
+.sgroup-h .ibtn[data-open] {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sgroup:hover .sgroup-h .ibtn {
+    opacity: 1;
+  }
+}
+
+.sitem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: var(--side-row);
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  font-weight: 450;
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background var(--dur),
+    color var(--dur);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sitem:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+}
+.sitem[aria-current="page"] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raised);
+}
+.dark .sitem[aria-current="page"] {
+  background: var(--surface-3);
+}
+.sitem .i {
+  flex-shrink: 0;
+  color: var(--text-4);
+}
+.sitem[aria-current="page"] .i {
+  color: var(--text-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sitem:hover .i {
+    color: var(--text-2);
+  }
+}
+.sitem .label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sitem .ct {
+  margin-inline-start: auto;
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+.sitem .ct.dot {
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--accent-strong);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/*
+ * Tables (like the projects in gr8r). The row is marked when the subpages are
+ * hidden; when shown, the subpage is marked and the row only gets strong text
+ * (data-inside). No color fill: the table's color is only in the icon.
+ */
+.stable-row {
+  position: relative;
+}
+.stable-row .sitem {
+  padding-right: 24px;
+}
+.stable-row:focus-within .sitem {
+  padding-right: 56px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stable-row:hover .sitem {
+    padding-right: 56px;
+  }
+}
+.pico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--c);
+}
+.sitem[data-inside] {
+  color: var(--text);
+}
+.fav {
+  display: grid;
+  flex-shrink: 0;
+  color: var(--amber);
+}
+.sdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.stable-row .hov {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.stable-row .hov .sdot {
+  margin: 0 5px;
+}
+.stable-row .hov .ibtn {
+  display: none;
+}
+.stable-row:focus-within .hov .ibtn,
+.stable-row .hov .ibtn[data-open] {
+  display: inline-grid;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stable-row:hover .hov .ibtn {
+    display: inline-grid;
+  }
+}
+.stable-row:focus-within .hov .sdot {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stable-row:hover .hov .sdot {
+    display: none;
+  }
+}
+/* Expand/collapse without animation: used all the time. */
+.chev {
+  color: var(--text-4);
+}
+[data-open] > .chev,
+[data-open] .chev {
+  transform: rotate(90deg);
+}
+
+/* Open subpages: the chevron stays visible, so the dot yields and the name fits. */
+.stable-row:where(:has(> .hov [data-open])) .sitem {
+  padding-right: 32px;
+}
+.stable-row:has(> .hov [data-open]) .hov .sdot {
+  display: none;
+}
+/* "Rename": the field sits in the row, at the same height, with a focus ring. */
+.sitem.srename {
+  padding-right: 4px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+.srename-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+@media (pointer: coarse) {
+  .srename-input {
+    font-size: 16px;
+  }
+}
+/* While an action on the table runs, the buttons stay visible. */
+.stable-row .hov[data-busy] .ibtn {
+  display: inline-grid;
+}
+.stable-row .hov[data-busy] .sdot {
+  display: none;
+}
+
+.sub {
+  margin-inline-start: 16px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--border);
+}
+.sub .sitem {
+  height: 28px;
+}
+/* "Show N more" and empty group: muted, so the tables stand out. */
+.sitem.smore {
+  color: var(--text-3);
+}
+.sempty {
+  padding: 4px 8px 6px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+/*
+ * "Find leads" opens a flyout to the right, without animation (used all the time).
+ * data-active marks the item when the path is under one of its subitems.
+ */
+.menu.instant {
+  transition: none;
+}
+.chev-r {
+  color: var(--text-4);
+}
+.sitem[data-active] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raised);
+}
+.dark .sitem[data-active] {
+  background: var(--surface-3);
+}
+.sitem[data-active] .i {
+  color: var(--text-2);
+}
+/* Neutral "Beta" chip after the label. */
+.sitem .badge {
+  display: inline-grid;
+  place-items: center;
+  height: 16px;
+  margin-inline-start: auto;
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  line-height: 1;
+}
+.side .sitem:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: -1px;
+}
+
+.side-bot {
+  padding: 6px 8px 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- icon buttons ---------- */
+.ibtn {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  transition:
+    background var(--dur),
+    color var(--dur);
+}
+.ibtn[data-open] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ibtn:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+}
+.ibtn.xs {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+/* ---------- collapsed ---------- */
+.app-shell[data-collapsed] .side-top {
+  justify-content: center;
+}
+.app-shell[data-collapsed] .ws {
+  flex: none;
+  padding: 5px;
+}
+.app-shell[data-collapsed] .sitem {
+  justify-content: center;
+  padding: 0;
+}
+.app-shell[data-collapsed]
+  :is(
+    .ws-name,
+    .ws .chev-d,
+    .sitem .label,
+    .sitem .ct,
+    .sitem .badge,
+    .sitem .fav,
+    .sempty,
+    .sgroup-h,
+    .hov,
+    .sub,
+    .collapse-btn
+  ) {
+  display: none !important;
+}
+.app-shell[data-collapsed] .sgroup {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- top bar ---------- */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--topbar-h);
+  flex-shrink: 0;
+  padding: 0 12px 0 var(--gutter);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-3);
+}
+.crumbs .cur {
+  color: var(--text);
+  font-weight: 500;
+}
+.topsearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  height: 28px;
+  margin-inline-start: auto;
+  padding-block: 0;
+  padding-inline: 9px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.topsearch kbd {
+  margin-inline-start: auto;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: var(--font-mono), monospace;
+  font-size: var(--fs-2xs);
+}
+.credits {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.content:focus {
+  outline: none;
+}
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ---------- menus (ui-sdk Menu) ---------- */
+.menu {
+  min-width: 220px;
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-size: var(--fs);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 120ms,
+    scale 140ms var(--ease);
+}
+.menu[data-starting-style],
+.menu[data-ending-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+.menu-label {
+  padding: 8px 8px 4px;
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  outline: none;
+  cursor: default;
+  white-space: nowrap;
+}
+.menu-item[data-highlighted] {
+  background: var(--surface-3);
+}
+.menu-item .i {
+  color: var(--text-3);
+}
+.menu-item .hint {
+  margin-inline-start: auto;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.menu-sep {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--border);
+}
+.menu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+}
+
+/* theme picker in the user menu */
+.theme-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: 0 4px 4px;
+  padding: 2px;
+  border-radius: var(--r);
+  background: var(--surface-3);
+}
+.theme-seg .menu-item {
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  color: var(--text-3);
+}
+.theme-seg .menu-item[data-checked] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raised);
+}
+.theme-seg .menu-item[data-highlighted]:not([data-checked]) {
+  background: transparent;
+  color: var(--text);
+}
+
+/* ---------- tooltip ---------- */
+.tip {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-xs);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 100ms,
+    scale 100ms;
+}
+.tip[data-starting-style],
+.tip[data-ending-style] {
+  opacity: 0;
+  scale: 0.96;
+}
+.tip[data-instant] {
+  transition: none;
+}
+
+/* ---------- avatar ---------- */
+.av {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--accent) 14%, var(--surface));
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 600;
+}
+.av.lg {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+.av .presence {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 2px var(--bg-side);
+}
+
+/* ---------- mobile ---------- */
+.mnav-btn,
+.side-scrim {
+  display: none;
+}
+@media (max-width: 900px) {
+  .app-shell,
+  .app-shell[data-collapsed] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-mnav);
+    width: min(var(--side-w), 86vw);
+    transform: translateX(-100%);
+    transition: transform var(--dur-out) var(--ease-out);
+  }
+  .app-shell[data-mnav] .side {
+    transform: none;
+    transition-duration: 260ms;
+  }
+  /* The backdrop fades with the drawer; closing is faster than opening. */
+  .side-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-scrim);
+    display: block;
+    background: var(--scrim);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-out) var(--ease-out),
+      visibility 0s linear var(--dur-out);
+  }
+  .app-shell[data-mnav] .side-scrim {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 260ms var(--ease-out);
+  }
+  .mnav-btn {
+    display: inline-grid;
+  }
+  .collapse-btn,
+  .topsearch {
+    display: none;
+  }
+  .topbar {
+    padding-left: 8px;
+  }
+}
+
+/*
+ * The credits ring: the arc follows the balance. stroke-dashoffset isn't
+ * transform/opacity, but an SVG stroke can't be animated with those; the 14px
+ * ring is cheap to paint.
+ */
+.credits-arc {
+  transition: stroke-dashoffset 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .credits-arc {
+    transition: none;
+  }
+}
+
+/* Toasts (UI SDK). Newest at the bottom, the ones behind peek out 8px above. */
+.toasts {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  z-index: var(--z-toast);
+  width: min(340px, calc(100vw - 32px));
+  height: var(--toast-front-height);
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+.toasts[data-expanded] {
+  height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 8px);
+}
+.toast {
+  --y: calc(var(--toast-index) * -8px);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(100 - var(--toast-index));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: var(--toast-height);
+  padding: 10px 10px 10px 14px;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-size: var(--fs);
+  user-select: none;
+  translate: var(--toast-swipe-x, 0px)
+    calc(var(--y) + var(--toast-swipe-y, 0px));
+  scale: calc(1 - var(--toast-index) * 0.04);
+  transition:
+    translate 220ms var(--ease),
+    scale 220ms var(--ease),
+    opacity 220ms var(--ease);
+}
+.toast:not([data-front], [data-expanded]) {
+  height: var(--toast-front-height);
+}
+.toast[data-expanded] {
+  --y: calc(-1 * (var(--toast-offset) + var(--toast-index) * 8px));
+  scale: 1;
+}
+.toast[data-starting-style] {
+  transition: none;
+}
+.toast[data-starting-style][data-front] {
+  --y: 16px;
+  opacity: 0;
+}
+.toast[data-starting-style]:not([data-front]) {
+  opacity: 0;
+}
+/* Out: faster and quieter than in. */
+.toast[data-ending-style] {
+  --y: 8px;
+  opacity: 0;
+  transition-duration: 160ms;
+}
+.toast[data-swiping] {
+  transition: none;
+}
+.toast-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.toast-title {
+  font-weight: 500;
+}
+.toast-desc {
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+.toast-action {
+  flex: none;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.toast-action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .toast-action:hover {
+    background: var(--row-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Touch: controls that otherwise appear on hover are always shown. */
+@media (hover: none) {
+  .sgroup-h .ibtn {
+    opacity: 1;
+  }
+  .stable-row .hov .ibtn {
+    display: inline-grid;
+  }
+  .stable-row .hov .sdot {
+    display: none;
+  }
+}

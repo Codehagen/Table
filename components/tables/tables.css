@@ -1,0 +1,161 @@
+/*
+ * "All tables", Runs and the export dialog. The tables are RecordTable; this
+ * only holds the name cell, empty values and the export surface. Tokens from shell.css.
+ */
+
+/* The name cell: the table's color only in the icon, like in the sidebar. */
+.tbl-name {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.tbl-ico {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--c);
+}
+.tbl-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tbl-fav {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.tbl-none {
+  color: var(--text-4);
+}
+
+/*
+ * Export: the dialog from "Export" in the toolbar, built as a slice of a
+ * table. Title row 32px, one row per option, and a 40px footer with what gets
+ * downloaded on the left and the button on the right.
+ */
+.xp-pop {
+  width: 340px;
+  padding: 0;
+  overflow: hidden;
+}
+.xp-title {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--grid);
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.xp-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  border-bottom: 1px solid var(--grid);
+}
+.xp-key {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--text-3);
+}
+.xp-opts {
+  border-inline-start: 1px solid var(--grid);
+}
+.xp-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.xp-opt + .xp-opt {
+  border-top: 1px solid var(--grid);
+}
+.xp-opt:has(input:checked) {
+  color: var(--text);
+}
+.xp-opt input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--text);
+}
+.xp-opt input:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .xp-opt:hover {
+    background: var(--row-hover);
+  }
+}
+.xp-count {
+  margin-inline-start: auto;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.xp-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--grid);
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.xp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 10px;
+}
+.xp-status {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Buttons never wrap; the status yields space instead. */
+.xp-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.xp-foot > .wbk-primary {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.xp-error {
+  color: var(--red);
+}
+
+/* "Send new rows automatically" below the explanation, when the sheet exists. */
+.xp-auto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 10px 8px;
+}
+.xp-auto-hint {
+  padding-left: 34px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}

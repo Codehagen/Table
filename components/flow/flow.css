@@ -1,0 +1,1084 @@
+/*
+ * "Runs itself": the line below the toolbar and the panel next to the
+ * table. Prefix flow-. Tokens from app-shell/shell.css.
+ * Hairlines, not shadows: the panel sits still next to the table.
+ */
+
+/* ── The line: 32px, like a table row ── */
+.flow-line {
+  display: flex;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--grid);
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.flow-grow {
+  flex: 1;
+  min-width: 8px;
+}
+.flow-hop {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+}
+.flow-arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-4);
+}
+.flow-clip {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.flow-lead {
+  padding: 0 2px 0 6px;
+  color: var(--text-3);
+}
+.flow-none {
+  padding: 0 6px;
+  color: var(--text-3);
+}
+.flow-link {
+  position: relative;
+  display: inline-flex;
+  height: 22px;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--text);
+  font-weight: 500;
+  transition:
+    background-color 150ms var(--ease),
+    color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+/* 22px button, 32px hit area: the full row height, no more. */
+.flow-link::before {
+  content: "";
+  position: absolute;
+  inset: -5px 0;
+}
+.flow-link:active {
+  transform: scale(0.97);
+}
+.flow-link[data-open] {
+  background: var(--surface-3);
+}
+.flow-link:focus-visible,
+.flow-add:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-link:hover {
+    background: var(--surface-3);
+  }
+}
+.flow-fold,
+.flow-open {
+  color: var(--text-2);
+  font-weight: 400;
+}
+.flow-open {
+  display: inline-grid;
+  flex-shrink: 0;
+}
+.flow-swap {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms var(--ease);
+}
+.flow-swap[data-show] {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ── The panel: docked next to the table ── */
+.flow-panel {
+  display: flex;
+  width: min(380px, 100%);
+  min-height: 0;
+  flex-shrink: 0;
+  flex-direction: column;
+  border-left: 1px solid var(--grid);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+/* Full page: covers the whole stage, the table sits behind. The switch is instant,
+   like "Wider sheet". */
+.flow-panel[data-expanded] {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-sheet);
+  width: auto;
+  border-left: 0;
+  box-shadow: none;
+}
+.flow-head {
+  display: flex;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--grid);
+  background: var(--surface);
+}
+.flow-head-actions {
+  display: flex;
+  gap: 4px;
+}
+.flow-title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+/* The list and the sheet. The sheet (components/sheet) lives in this box. */
+.flow-main {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.flow-panel[data-expanded] .flow-main {
+  background: var(--bg);
+}
+.flow-scroll {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  padding: 16px;
+}
+.flow-panel[data-expanded] .flow-scroll {
+  align-items: center;
+  padding: 32px 24px 96px;
+}
+.flow-panel[data-expanded] .flow-scroll > * {
+  width: min(440px, 100%);
+}
+/* The list is centered in the free space. When the sheet (420px) opens, the
+   scrollbar ends where the sheet begins, so the handle doesn't end up under it.
+   The content slides half a sheet width in step with the sheet: same duration and curve
+   as components/sheet/sheet.css, and transform only. */
+.flow-panel[data-expanded] .flow-main[data-sheet="open"] .flow-scroll {
+  margin-right: 420px;
+}
+.flow-panel[data-expanded] .flow-main[data-sheet="open"] .flow-scroll > * {
+  animation: flow-shift-open 180ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.flow-panel[data-expanded] .flow-main[data-sheet="closed"] .flow-scroll > * {
+  animation: flow-shift-closed 180ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes flow-shift-open {
+  from {
+    translate: 210px 0;
+  }
+}
+@keyframes flow-shift-closed {
+  from {
+    translate: -210px 0;
+  }
+}
+/* Docked: the sheet sits on top of the list and fills the panel. */
+.flow-sheet {
+  width: 420px;
+}
+.flow-panel:not([data-expanded]) .flow-sheet {
+  width: 100%;
+  box-shadow: none;
+  border-left: 0;
+}
+.flow-muted {
+  color: var(--text-3);
+  font-size: 12px;
+  text-wrap: pretty;
+}
+.flow-strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.flow-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── The step list ── */
+.flow-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.flow-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* The line between two cards, with "+" in the middle. */
+.flow-gap {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 32px;
+  place-items: center;
+}
+.flow-gap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--border-strong);
+}
+.flow-plus {
+  position: relative;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-3);
+  transition:
+    color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+/* 20px button, 32×44 hit area: the full height of the line. */
+.flow-plus::before {
+  content: "";
+  position: absolute;
+  inset: -6px -12px;
+}
+.flow-plus:active {
+  transform: scale(0.97);
+}
+.flow-plus[data-open] {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-plus:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+}
+.flow-card-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+.flow-card-row[data-movable] {
+  cursor: grab;
+}
+.flow-card-row .flow-card {
+  cursor: inherit;
+}
+.flow-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -24px;
+  display: grid;
+  width: 24px;
+  place-items: center;
+  color: var(--text-4);
+  opacity: 0;
+  transition: opacity 150ms var(--ease);
+}
+.flow-card-row:hover .flow-grip,
+.flow-card-row:focus-within .flow-grip {
+  opacity: 1;
+}
+/* Docked, there's no room for the handle outside the card. */
+.flow-panel:not([data-expanded]) .flow-grip {
+  display: none;
+}
+@media (pointer: coarse) {
+  .flow-grip {
+    opacity: 1;
+  }
+}
+.flow-item[data-dragging] .flow-card {
+  opacity: 0.4;
+}
+/* Drop line in --focus above the card it drops before. */
+.flow-item[data-over] > .flow-gap::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--focus);
+}
+.flow-item[data-over]:last-child > .flow-gap::after {
+  top: -1px;
+  bottom: auto;
+}
+.flow-add {
+  gap: 6px;
+}
+.flow-add[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.flow-plus:focus-visible,
+.flow-card:is(button):focus-visible,
+.flow-template:focus-visible,
+.flow-link-btn:focus-visible,
+.flow-off:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Below the list: what happens, and the shortcuts. */
+.flow-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.flow-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.flow-keys kbd {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11px;
+}
+/* "Email no longer runs itself. Undo" */
+.flow-off-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  animation: flow-line-in 150ms var(--ease-out) both;
+}
+.flow-link-btn {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 150ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-link-btn:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+}
+
+/* ── The card ── */
+.flow-card {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 8px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.flow-card[data-empty] {
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+.flow-card[data-off] .flow-name,
+.flow-card[data-empty] .flow-name {
+  color: var(--text-2);
+}
+.flow-tile {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+}
+.flow-card-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.flow-card-top {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.flow-word,
+.flow-price,
+.flow-sub {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.flow-price,
+.flow-sub {
+  font-variant-numeric: tabular-nums;
+}
+.flow-sub {
+  text-wrap: pretty;
+}
+.flow-name {
+  font-weight: 500;
+}
+.flow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.flow-chip {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* In the list the card is a button. */
+.flow-card:is(button) {
+  position: relative;
+  color: var(--text);
+  font-size: 13px;
+  text-align: start;
+  transition: border-color 150ms var(--ease);
+}
+/* Selected: blue border, like a selected cell. */
+.flow-card[aria-current="true"] {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 0.5px var(--focus);
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-card:is(button):not([aria-current="true"]):hover {
+    border-color: var(--border-strong);
+  }
+}
+.flow-price {
+  flex-shrink: 0;
+}
+.flow-more {
+  flex-shrink: 0;
+  margin-top: -2px;
+}
+.flow-name {
+  overflow-wrap: anywhere;
+}
+
+/* ── The sheet ── */
+.flow-sheet .sheet-section + .sheet-section {
+  border-top: 1px solid var(--grid);
+}
+.flow-pad {
+  padding: 4px 8px 8px;
+  text-wrap: pretty;
+}
+.flow-sheet-foot {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.flow-off {
+  color: var(--red);
+}
+/* A condition the sheet can't show as options: the text, and "Remove". */
+.flow-cond {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 8px 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+/* The week picker: track with a sliding marker, like the period in Find leads. */
+.flow-track {
+  position: relative;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--chip-bg);
+}
+.flow-seg {
+  position: relative;
+  z-index: 1;
+  height: 24px;
+  padding: 0 12px;
+  border-radius: 5px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  outline: none;
+  transition: color 150ms var(--ease);
+}
+/* 24px tall, 40px hit area. */
+.flow-seg::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+.flow-seg[data-checked] {
+  color: var(--text);
+}
+.flow-seg:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: -1px;
+}
+.flow-indicator {
+  position: absolute;
+  top: var(--segmented-control-indicator-top);
+  left: 0;
+  width: var(--segmented-control-indicator-width);
+  height: var(--segmented-control-indicator-height);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  transform: translateX(var(--segmented-control-indicator-left));
+  transition:
+    transform 220ms var(--ease-out),
+    width 220ms var(--ease-out);
+}
+
+/* ── OptionRows: the rows from the waterfall setup ── */
+.flow-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 8px 6px;
+}
+.flow-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  color: var(--text);
+  text-align: start;
+}
+button.flow-row {
+  outline: none;
+  transition: border-color 150ms var(--ease);
+}
+button.flow-row:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: -1px;
+}
+button.flow-row[data-checked] {
+  border-color: var(--border-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.flow-row:hover {
+    background: var(--row-hover);
+  }
+}
+.flow-row-label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px;
+  cursor: pointer;
+}
+.flow-row-num {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.flow-row-text {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flow-row-text[data-off] {
+  color: var(--text-3);
+}
+.flow-row-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.flow-flat.sheet-ibtn {
+  border-color: transparent;
+}
+.flow-flat.sheet-ibtn:disabled {
+  opacity: 0.35;
+}
+/* The radio button: ring, with a check when selected. */
+.flow-row-radio {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease);
+}
+button.flow-row[data-checked] .flow-row-radio {
+  border-color: var(--focus);
+  background: var(--focus);
+  color: var(--surface);
+}
+.flow-row-ind {
+  display: grid;
+}
+.flow-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 26px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  outline: none;
+  transition: background-color 150ms var(--ease);
+}
+/* 26×16, the hit area fills the row height. */
+.flow-switch::before {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+}
+.flow-switch[data-checked] {
+  background: var(--focus);
+}
+.flow-switch:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px var(--focus-ring);
+}
+.flow-thumb {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
+  transform: translateX(2px);
+  transition: transform 150ms var(--ease);
+}
+.flow-thumb[data-checked] {
+  transform: translateX(12px);
+}
+
+/* ── Templates ── */
+.flow-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.flow-templates-title {
+  color: var(--text-3);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.flow-templates ul {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.flow-templates li + li {
+  border-top: 1px solid var(--grid);
+}
+.flow-template {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  color: var(--text);
+  text-align: start;
+}
+.flow-templates li:first-child .flow-template {
+  border-radius: 7px 7px 0 0;
+}
+.flow-templates li:last-child .flow-template {
+  border-radius: 0 0 7px 7px;
+}
+.flow-templates li:only-child .flow-template {
+  border-radius: 7px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-template:hover {
+    background: var(--bg);
+  }
+}
+.flow-template-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.flow-chain {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+.flow-chain .flow-tile {
+  width: 22px;
+  height: 22px;
+}
+/* Same line as between the cards, laid horizontally. */
+.flow-chain .flow-tile + .flow-tile {
+  position: relative;
+  margin-left: 12px;
+}
+.flow-chain .flow-tile + .flow-tile::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 12px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+/* ── "Describe what should happen": the field from Find leads ── */
+.flow-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.flow-ask-form {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+.flow-ask-icon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: var(--text-4);
+  pointer-events: none;
+  transition: color 150ms var(--ease);
+}
+.flow-ask-form:focus-within .flow-ask-icon {
+  color: var(--text-2);
+}
+.flow-ask-input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 36px 7px 30px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+  outline: none;
+  resize: none;
+  transition: box-shadow 150ms var(--ease);
+}
+/* --text-3: the placeholder is an instruction and must be readable. */
+.flow-ask-input::placeholder {
+  color: var(--text-3);
+}
+.flow-ask-input:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-ask-input:hover:not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+}
+.flow-ask-end {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  color: var(--text-4);
+}
+.flow-ask-go {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--surface);
+  outline: none;
+  transition: transform 150ms var(--ease);
+}
+.flow-ask-go[data-quiet] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text-3);
+}
+.flow-ask-go:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.flow-ask-go:active {
+  transform: scale(0.94);
+}
+.flow-ask-ignored {
+  color: var(--text-2);
+}
+/* Three lines and one note are always reserved, so the list below stays still
+   while the trace fills. */
+.flow-told {
+  position: relative;
+  display: flex;
+  min-height: 84px;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-3);
+  font-size: 12px;
+  text-wrap: pretty;
+}
+.flow-told .chat-trace {
+  padding-right: 56px;
+}
+.flow-told .chat-line {
+  animation: flow-line-in 150ms var(--ease-out) both;
+}
+@keyframes flow-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+.flow-notes {
+  overflow: hidden;
+  padding-left: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: flow-line-in 150ms var(--ease-out) both;
+}
+.flow-undo {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.flow-undo:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .flow-undo:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+}
+
+/* ── Motion ──
+ * In: 200–240ms --ease-out. Moving: 220ms --ease-move (list.tsx). Out:
+ * 150ms. Transform and opacity only.
+ */
+/* Several steps at once: one wave from the top. --e is the card's place in the wave. */
+.flow-item[data-enter="wave"] {
+  animation: flow-rise 240ms var(--ease-out) var(--e) both;
+}
+/* New step: grows out of the "+" above it, while the cards below slide down. */
+.flow-item[data-enter="add"] {
+  transform-origin: 50% 16px;
+  animation: flow-grow 200ms var(--ease-out) both;
+}
+@keyframes flow-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes flow-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+/* Removed step: the copy fades out where the card was. It takes no space. */
+.flow-ghost {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+  animation: flow-leave 150ms var(--ease) both;
+}
+@keyframes flow-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Narrow screen: the panel sits on top of the table, so it floats. */
+@media (max-width: 960px) {
+  .flow-panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: var(--z-sheet);
+    border-left: 0;
+    box-shadow: var(--shadow-sheet);
+  }
+  .flow-panel[data-expanded] {
+    inset: 0;
+    box-shadow: none;
+  }
+}
+/* No room for list and sheet side by side: the sheet sits on top. */
+@media (max-width: 1100px) {
+  .flow-panel[data-expanded] .flow-main[data-sheet="open"] .flow-scroll {
+    margin-right: 0;
+  }
+  .flow-panel[data-expanded] .flow-main[data-sheet] .flow-scroll > * {
+    animation: none;
+  }
+}
+@media (pointer: coarse) {
+  .flow-line {
+    height: 44px;
+    overflow-x: auto;
+  }
+  .flow-link {
+    height: 32px;
+  }
+  .flow-link::before {
+    inset: -6px 0;
+  }
+  /* 16px: iOS doesn't zoom into the field. */
+  .flow-ask-input {
+    font-size: 16px;
+  }
+  .flow-seg {
+    height: 36px;
+  }
+  .flow-row {
+    height: 44px;
+  }
+}
+/* Reduced motion: opacity and color stay, movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .flow-item[data-enter="wave"],
+  .flow-item[data-enter="add"],
+  .flow-told .chat-line,
+  .flow-notes,
+  .flow-off-line {
+    animation-name: flow-fade;
+  }
+  .flow-ghost {
+    display: none;
+  }
+  .flow-panel[data-expanded] .flow-main[data-sheet] .flow-scroll > * {
+    animation: none;
+  }
+  .flow-link:active,
+  .flow-plus:active,
+  .flow-ask-go:active {
+    transform: none;
+  }
+  .flow-thumb,
+  .flow-indicator {
+    transition: none;
+  }
+}
+@keyframes flow-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── "Sequences": the list of all flows ── */
+.flow-chain {
+  /* flex, not inline-flex: otherwise the line height puts the text too low in the cell. */
+  display: flex;
+  overflow: hidden;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.flow-chain-step {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+.flow-empty {
+  display: flex;
+  max-width: 420px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 32px var(--gutter);
+}
+.flow-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  text-wrap: balance;
+}

@@ -1,0 +1,91 @@
+/*
+ * The "Ask" panel to the left of the table in the workbook, and its cards.
+ * The parts (messages, traces, thoughts, cards, composer) are styled in
+ * components/chat/chat.css.
+ */
+.asst {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  width: 360px;
+  min-height: 0;
+  border-inline-end: 1px solid var(--grid);
+  background: var(--surface);
+}
+.asst-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--grid);
+}
+.asst-title {
+  margin-inline-end: auto;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ---------- empty ---------- */
+.asst-empty {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+.asst-empty-title {
+  margin: 0;
+  color: var(--text);
+  font-weight: 500;
+}
+.asst-empty-text {
+  margin: 0 0 12px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.asst-prompts {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.asst-prompt {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  outline: none;
+}
+.asst-prompt + .asst-prompt {
+  border-top: 1px solid var(--grid);
+}
+.asst-prompt:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: -1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .asst-prompt:hover {
+    background: var(--row-hover);
+  }
+}
+.asst-prompt-text {
+  line-height: 1.45;
+}
+.asst-prompt-hint {
+  color: var(--text-4);
+  font-size: 12px;
+}
+.asst-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 12px;
+}

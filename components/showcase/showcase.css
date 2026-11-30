@@ -1,0 +1,301 @@
+/*
+ * Showcase bar. Same values as the app shell's tokens (shell.css), set here
+ * because the bar sits outside .app-shell.
+ */
+.sc-root {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+.sc-root > .app-shell {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.sc-bar {
+  --sc-bg: oklch(0.964 0.004 85);
+  --sc-border: oklch(0.928 0.007 85);
+  --sc-text: oklch(0.227 0.004 85);
+  --sc-text-2: oklch(0.447 0.01 85);
+  --sc-text-3: oklch(0.515 0.012 85);
+  --sc-surface: oklch(1 0 0);
+  --sc-accent: oklch(0.57 0.17 40.4);
+  --sc-green: oklch(0.503 0.102 156.4);
+  --sc-red: oklch(0.524 0.156 29.2);
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 36px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--sc-border);
+  background: var(--sc-bg);
+  color: var(--sc-text-2);
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dark .sc-bar {
+  --sc-bg: oklch(0.195 0.003 85);
+  --sc-border: oklch(0.289 0.005 85);
+  --sc-text: oklch(0.937 0.007 85);
+  --sc-text-2: oklch(0.764 0.01 85);
+  --sc-text-3: oklch(0.674 0.011 85);
+  --sc-surface: oklch(0.23 0.003 85);
+  --sc-accent: oklch(0.726 0.147 46.7);
+  --sc-green: oklch(0.717 0.119 157.3);
+  --sc-red: oklch(0.7 0.15 29.2);
+}
+
+.sc-note {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.sc-tag {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: oklch(from var(--sc-accent) l c h / 0.12);
+  color: var(--sc-accent);
+  font-size: 11px;
+  font-weight: 550;
+}
+.sc-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Form and thank-you stack in one cell: the swap is a crossfade, the bar never shifts. */
+.sc-swap {
+  display: grid;
+  align-items: center;
+}
+.sc-swap > * {
+  grid-area: 1 / 1;
+}
+
+.sc-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sc-swap[data-done] .sc-form {
+  opacity: 0;
+}
+.sc-by {
+  color: var(--sc-text-3);
+}
+.sc-by a {
+  color: var(--sc-text);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: oklch(from var(--sc-text) l c h / 0.25);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sc-by a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.sc-label {
+  margin-right: 4px;
+  color: var(--sc-text-3);
+  cursor: pointer;
+}
+.sc-field {
+  position: relative;
+}
+.sc-input {
+  width: 180px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+  background: var(--sc-surface);
+  color: var(--sc-text);
+  font: inherit;
+  outline: none;
+  transition: border-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sc-input::placeholder {
+  color: var(--sc-text-3);
+}
+.sc-input:focus-visible {
+  border-color: var(--sc-text-3);
+  outline: 2px solid oklch(from var(--sc-text) l c h / 0.18);
+  outline-offset: 1px;
+}
+.sc-input[aria-invalid] {
+  border-color: var(--sc-red);
+}
+
+/* Error: under the field, drops 4px from it. Interruptible, so it's a transition. */
+.sc-error {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 70;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--sc-surface);
+  box-shadow:
+    0 0 0 1px var(--sc-border),
+    0 8px 24px -8px oklch(0 0 0 / 0.2);
+  color: var(--sc-red);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transform-origin: top left;
+  transition:
+    opacity 100ms ease-in,
+    transform 100ms ease-in;
+}
+.sc-error[data-shown] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 160ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Fixed width, so "Saving…" doesn't move the button. */
+.sc-btn {
+  min-width: 84px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--sc-text);
+  color: var(--sc-bg);
+  font: inherit;
+  font-weight: 550;
+  transition:
+    opacity 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    scale 150ms ease-out;
+}
+.sc-btn:active:not(:disabled) {
+  scale: 0.96;
+}
+.sc-btn:disabled {
+  opacity: 0.6;
+}
+.sc-btn:focus-visible,
+.sc-gh:focus-visible {
+  outline: 2px solid oklch(from var(--sc-text) l c h / 0.55);
+  outline-offset: 2px;
+}
+
+/* Thank-you: the lead. Fades and rises 4px; the check draws 60ms in. */
+.sc-done {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+  color: var(--sc-green);
+  opacity: 0;
+  pointer-events: none;
+}
+.sc-swap[data-done] .sc-done {
+  animation: sc-rise 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  pointer-events: auto;
+}
+.sc-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.sc-swap[data-done] .sc-check path {
+  animation: sc-draw 240ms 60ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes sc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sc-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sc-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.sc-gh {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sc-text-2);
+  transition: color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sc-gh:hover {
+    color: var(--sc-text);
+  }
+  .sc-btn:hover {
+    opacity: 0.88;
+  }
+}
+
+/* Small screens: the note and label go, the form stays. 16px input stops iOS zoom. */
+@media (max-width: 900px) {
+  .sc-text,
+  .sc-label,
+  .sc-by,
+  .sc-gh span {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .sc-input {
+    font-size: 16px;
+  }
+}
+/* Reduced motion: no movement and no drawing, the swap is a plain fade. */
+@media (prefers-reduced-motion: reduce) {
+  .sc-btn:active:not(:disabled) {
+    scale: none;
+  }
+  .sc-error,
+  .sc-error[data-shown] {
+    transform: none;
+  }
+  .sc-swap[data-done] .sc-done {
+    animation-name: sc-fade;
+  }
+  .sc-swap[data-done] .sc-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sc-fade {
+  from {
+    opacity: 0;
+  }
+}

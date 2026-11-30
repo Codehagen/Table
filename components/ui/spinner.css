@@ -1,0 +1,23 @@
+/* Spinner: eight strokes rotating one turn per second, linear (same as in
+   realagent). Transform only, so it runs on the compositor. */
+.ui-spinner {
+  display: block;
+  flex-shrink: 0;
+  animation: ui-spin 1s linear infinite;
+}
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Reduced motion: no rotation, just a faint opacity pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner {
+    animation: ui-spin-pulse 900ms linear infinite alternate;
+  }
+}
+@keyframes ui-spin-pulse {
+  to {
+    opacity: 0.4;
+  }
+}

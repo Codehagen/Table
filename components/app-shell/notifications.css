@@ -1,0 +1,352 @@
+/*
+ * Notifications: the bell in the top bar and the popover below it
+ * (notifications.tsx). Same surface as .rec-pop; rows like the table, with
+ * hairlines. Unread = --accent dot and stronger text color. Weight never changes.
+ */
+
+.nt-bell {
+  position: relative;
+}
+.nt-bell-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 120ms var(--ease),
+    transform 120ms var(--ease);
+}
+.nt-bell-dot[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+.nt-pop {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 16px));
+  max-height: min(520px, var(--available-height));
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  /*
+   * In from the bell: 180ms --ease-out from 0.96. Out faster and quieter:
+   * 120ms, only 0.98. Rows move with the panel; no staggered entrance.
+   * Opened with the keyboard (data-instant): no animation.
+   */
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.nt-pop[data-starting-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.nt-pop[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+  transition-duration: 120ms;
+}
+.nt-pop[data-instant] {
+  transition: none;
+}
+
+.nt-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--grid);
+}
+.nt-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.nt-mark {
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--text-3);
+  font-size: 12px;
+  transition:
+    background var(--dur),
+    color var(--dur);
+}
+.nt-mark:disabled {
+  color: var(--text-4);
+  cursor: default;
+}
+.nt-mark:focus-visible,
+.nt-all:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nt-mark:not(:disabled):hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+}
+
+.nt-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.nt-list > li + li {
+  border-top: 1px solid var(--grid);
+}
+
+.nt-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 9px 12px 9px 12px;
+  color: var(--text-2);
+  text-decoration: none;
+  outline: none;
+}
+.nt-row {
+  transition: color 120ms var(--ease);
+}
+.nt-row[data-unread] {
+  color: var(--text);
+}
+/* New event while the popover is open: lands with FreshTint. */
+li[data-fresh] > .nt-row {
+  animation:
+    nt-land 240ms var(--ease-out) both,
+    nt-tint 600ms var(--ease) both;
+}
+@keyframes nt-land {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@keyframes nt-tint {
+  from {
+    background: color-mix(in oklch, var(--accent) 10%, transparent);
+  }
+}
+.nt-row:focus-visible {
+  background: var(--row-hover);
+  box-shadow: inset 2px 0 0 var(--focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nt-row:hover {
+    background: var(--row-hover);
+  }
+}
+
+.nt-ic {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 18px;
+  color: var(--text-4);
+}
+.nt-ic[data-kind="done"] {
+  color: var(--green);
+}
+/* New matches in a saved signal: something new, so the accent. */
+.nt-ic[data-kind="signal"] {
+  color: var(--accent);
+}
+.nt-ic[data-kind="failed"] {
+  color: var(--red);
+}
+
+/* Running: a thin --accent line that sweeps, like the cells in the table. */
+.nt-run {
+  display: block;
+  width: 12px;
+  height: 2px;
+  margin: 8px 2px 0;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--chip-bg);
+}
+.nt-run::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  animation: nt-sweep 1.1s var(--ease-move) infinite;
+}
+@keyframes nt-sweep {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  55% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes nt-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 18px;
+}
+.nt-text {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.nt-name {
+  font-weight: 500;
+}
+.nt-meta {
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nt-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+}
+.nt-time {
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nt-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+/* "Mark all as read": all dots and the bell's dot fade out together. */
+.nt-dot[data-on] {
+  opacity: 1;
+}
+.nt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nt-empty {
+  padding: 32px 24px 36px;
+  text-align: center;
+}
+.nt-empty-title {
+  margin: 0;
+  font-weight: 500;
+}
+.nt-empty-text {
+  margin: 4px auto 0;
+  max-width: 260px;
+  color: var(--text-3);
+  text-wrap: pretty;
+}
+
+.nt-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-top: 1px solid var(--grid);
+}
+.nt-all {
+  color: var(--text-3);
+  font-size: 12px;
+  text-decoration: none;
+  border-radius: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nt-all:hover {
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-pop {
+    transition: opacity 120ms var(--ease);
+  }
+  .nt-pop[data-starting-style],
+  .nt-pop[data-ending-style] {
+    transform: none;
+  }
+  .nt-bell-dot {
+    transform: none;
+  }
+  li[data-fresh] > .nt-row {
+    animation: nt-tint 600ms var(--ease) both;
+  }
+  .nt-run::after {
+    animation: nt-pulse 900ms linear infinite alternate;
+  }
+}
+
+/* The /dashboard/varsler page: the event in the first column. */
+.nt-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.nt-cell .nt-ic {
+  height: 16px;
+}
+.nt-cell .nt-run {
+  margin: 0 2px;
+}
+.nt-cell-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nt-cell:hover .nt-cell-text {
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+  }
+}

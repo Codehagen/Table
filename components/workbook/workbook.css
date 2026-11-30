@@ -1,0 +1,768 @@
+/*
+ * Workbook: toolbar, bottom bar, action bar and panel content.
+ * Table, cells and sheet have their own styles (records.css, sheet.css).
+ */
+
+.wbk-muted {
+  color: var(--text-3);
+}
+.wbk-strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.wbk-num {
+  font-variant-numeric: tabular-nums;
+}
+.wbk-small {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.wbk-grow {
+  flex: 1;
+}
+/*
+ * The "Ask" panel on the left and the table on the right, below the toolbar.
+ * The panel pushes the table aside (like the side panels in Stripe and Shopify),
+ * with transform only. The panel sits under the table the whole time, so it's
+ * painted before it opens (otherwise the first open dropped a frame): the table
+ * slides 360px right and reveals it, while the panel slides the last 48px in from
+ * the left. Nothing is recomputed per frame. When the open is done (data-settled),
+ * transform is swapped for margin in the same frame. Driven by ChatLayout in
+ * assistant/open-state.tsx.
+ */
+.wbk-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+}
+.wbk-chat {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 0;
+  display: flex;
+  width: 360px;
+  transform: translateX(-48px);
+  will-change: transform;
+  /* Closing: faster than opening. */
+  transition: transform 180ms var(--ease-out);
+}
+.wbk-chat[data-open] {
+  transform: none;
+  transition-duration: 240ms;
+}
+/* min-width: 0, otherwise the stage gets as wide as the table and the right part is clipped.
+   Opaque and above the panel, so the panel is hidden until the table slides away. */
+.wbk-body > .page-stage {
+  z-index: 1;
+  min-width: 0;
+  background: var(--surface);
+  transition: transform 180ms var(--ease-out);
+  will-change: transform;
+}
+.wbk-body > .page-stage[data-shift] {
+  transform: translateX(360px);
+  transition-duration: 240ms;
+}
+.wbk-body > .page-stage[data-settled] {
+  margin-inline-start: 360px;
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wbk-chat,
+  .wbk-chat[data-open],
+  .wbk-body > .page-stage {
+    transition: none;
+  }
+}
+.wbk-push {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.wbk-mono {
+  color: var(--text-2);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+.wbk-ok {
+  color: var(--green);
+}
+
+/* Toolbar */
+.wbk-tbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  outline: none;
+}
+.wbk-tbtn[data-open] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-tbtn:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+}
+.wbk-tbtn[data-on] {
+  color: var(--focus);
+}
+.wbk-tbtn:focus-visible,
+.wbk-opt:focus-visible,
+.wbk-trace:focus-visible,
+.wbk-run:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: -1px;
+}
+.wbk-switch-label {
+  display: flex;
+  height: 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-switch-label:hover {
+    background: var(--surface-3);
+  }
+}
+.wbk-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 26px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  outline: none;
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.wbk-switch[data-checked] {
+  background: var(--focus);
+}
+.wbk-switch:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px var(--focus-ring);
+}
+.wbk-thumb {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
+  transform: translateX(2px);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.wbk-thumb[data-checked] {
+  transform: translateX(12px);
+}
+.wbk-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+/* Column header: run button and coverage row */
+.wbk-run {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--text-3);
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-run:hover {
+    background: var(--surface-3);
+    color: var(--focus);
+  }
+}
+.wbk-cov {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* Fixed width: "9%" → "100%" and the ✓ state don't move anything. */
+  min-width: 82px;
+  height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.wbk-cov .wbk-num {
+  min-width: 5ch;
+  text-align: right;
+}
+/* The labels sit on top of each other (stacked states): the width is the
+   longest one's, and the switch is a short crossfade. */
+.wbk-cov-label {
+  display: inline-grid;
+  justify-items: end;
+}
+.wbk-cov-label > span {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.wbk-cov-label > [data-on] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 200ms;
+  transition-delay: 60ms;
+}
+.wbk-cov[data-full] .wbk-bar {
+  opacity: 0;
+}
+.wbk-cov[data-full] .wbk-cov-label,
+.wbk-cov[data-phase="done"] .wbk-cov-label {
+  color: var(--green);
+}
+/* The check is drawn when "Done" appears. */
+.wbk-draw {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition: stroke-dashoffset 300ms var(--ease-out) 140ms;
+}
+[data-on] > svg .wbk-draw {
+  stroke-dashoffset: 0;
+}
+.wbk-bar {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--grid);
+}
+.wbk-bar {
+  transition: opacity 200ms var(--ease-out);
+}
+.wbk-bar > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform var(--dur-in) var(--ease-out);
+}
+/* Tried (grey) under match (green): coverage is matches, not selection. */
+.wbk-bar-tried {
+  background: var(--border-strong);
+}
+.wbk-bar-hit {
+  background: var(--green);
+}
+.wbk-addrow {
+  display: flex;
+  height: 31px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  color: var(--text-3);
+}
+.wbk-numinput {
+  width: 36px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+}
+.wbk-numinput:focus-visible {
+  border-color: var(--focus-ring);
+}
+
+/* Action bar and toast */
+.wbk-toast-wrap {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: var(--z-toast);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wbk-toast {
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* Bottom bar */
+.wbk-bottom {
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 8px;
+  border-top: 1px solid var(--grid);
+}
+.wbk-sheettabs {
+  display: flex;
+  gap: 4px;
+}
+.wbk-sheettab {
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-sheettab:hover {
+    background: var(--surface-3);
+  }
+}
+.wbk-sheettab[data-selected] {
+  background: var(--chip-bg);
+  color: var(--text);
+}
+.wbk-sheettab:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+.wbk-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  color: var(--text-3);
+}
+.wbk-progress {
+  position: relative;
+  width: 96px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--grid);
+}
+.wbk-progress > span {
+  position: absolute;
+  inset: 0;
+  background: var(--green);
+  transform-origin: 0 0;
+  transition: transform 200ms ease-out;
+}
+.wbk-history {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  height: auto;
+  padding: 6px 8px;
+}
+
+/* Panel content */
+.wbk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+}
+.wbk-panel-tight {
+  gap: 4px;
+  padding: 8px;
+}
+.wbk-h {
+  padding-bottom: 6px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.wbk-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+}
+.wbk-box-list {
+  gap: 0;
+  padding: 4px 0;
+}
+.wbk-caption {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.wbk-value {
+  position: relative;
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  font-size: 14px;
+}
+.wbk-trace {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto 36px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 12px;
+  text-align: left;
+  outline: none;
+}
+.wbk-trace[data-open] {
+  background: var(--row-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-trace:hover {
+    background: var(--row-hover);
+  }
+}
+.wbk-trace-pop {
+  display: flex;
+  min-width: 240px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+}
+.wbk-kv {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 12px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+.wbk-trace-pop .wbk-kv {
+  padding: 2px 0;
+}
+.wbk-kv > span:first-child {
+  color: var(--text-3);
+}
+.wbk-map {
+  display: flex;
+  height: 30px;
+  align-items: center;
+  gap: 8px;
+}
+.wbk-map > span:first-child {
+  width: 64px;
+}
+.wbk-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wbk-source {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+}
+.wbk-flat.sheet-ibtn {
+  border-color: transparent;
+}
+.wbk-flat.sheet-ibtn:disabled {
+  opacity: 0.35;
+}
+.wbk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wbk-estimate {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--chip-bg);
+  color: var(--text-2);
+}
+.wbk-group {
+  padding: 10px 8px 4px;
+  color: var(--text-4);
+  font-size: 11px;
+  font-weight: 500;
+}
+.wbk-opt {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 5px;
+  text-align: left;
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-opt:hover {
+    background: var(--row-hover);
+  }
+}
+.wbk-cost {
+  margin-inline-start: auto;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--chip-bg);
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 18px;
+}
+.wbk-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 500;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-primary:hover {
+    opacity: 0.88;
+  }
+}
+.wbk-list {
+  padding: 8px;
+}
+.wbk-list-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wbk-list-row:hover {
+    background: var(--row-hover);
+  }
+}
+.wbk-list-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.wbk-list-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+.wbk-list-value {
+  position: relative;
+  display: flex;
+  height: 20px;
+  align-items: center;
+  color: var(--text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wbk-cov-label > span,
+  .wbk-cov-label > [data-on] {
+    transform: none;
+  }
+  .wbk-root *,
+  .wbk-switch,
+  .wbk-thumb {
+    transition: none !important;
+  }
+}
+
+/* Hit areas: 26px tool buttons and the 20px ▶ get a taller hit zone without overlapping neighbors. */
+.wbk-tbtn::before,
+.wbk-run::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.wbk-run::before {
+  inset: -6px -2px;
+}
+
+/* Form in the waterfall setup */
+.wbk-source-label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  cursor: pointer;
+}
+.wbk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wbk-field-label {
+  color: var(--text-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+.wbk-numinput-wide {
+  width: 96px;
+  height: 30px;
+  text-align: left;
+  padding: 0 8px;
+}
+.wbk-numinput[aria-invalid="true"],
+.wbk-field[data-invalid] .wbk-numinput {
+  border-color: var(--red);
+}
+/* Running: the spinner sits in the button, not on the cursor. */
+.wbk-run[data-busy] {
+  color: var(--text-2);
+}
+.wbk-primary:disabled,
+.wbk-primary[aria-disabled="true"] {
+  opacity: 0.7;
+}
+/* Not while the popover the button opens is up: it's anchored to the button and
+   would follow it when it shrinks. */
+.wbk-primary:active:not(:disabled),
+.wbk-tbtn:active:not([aria-expanded="true"]) {
+  transform: scale(0.97);
+}
+.wbk-primary:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Touch: at least 16px in fields, so iOS doesn't zoom. */
+@media (pointer: coarse) {
+  .wbk-run {
+    width: 28px;
+    height: 32px;
+  }
+  .wbk-numinput {
+    font-size: 16px;
+  }
+  .wbk-numinput {
+    width: 48px;
+    height: 28px;
+  }
+}
+
+.wbk-tbtn[data-variant="danger"] {
+  color: var(--red);
+}
+
+/* "Filled from <signal>": where new rows come from. */
+.wbk-source {
+  max-width: 240px;
+  color: var(--text-2);
+}
+.wbk-source-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wbk-source[data-paused] {
+  color: var(--text-3);
+}
+
+/* "Run on new rows" in the column menu. */
+.wbk-menu-state,
+.wbk-menu-hint {
+  margin-inline-start: auto;
+  padding-inline-start: 12px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.wbk-menu-hint + .rec-item-ind {
+  margin-inline-start: 8px;
+}
+.wbk-auto-label {
+  max-width: 240px;
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+/* Added by a signal since last visit: the bell's dot next to the name. */
+.wbk-new {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.wbk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* "Waiting": the weekly cap stopped "Run on new rows" for the row. */
+.wbk-waiting {
+  cursor: help;
+}
+
+/* The company has had an event in the last 14 days (Signals, "Mine"). */
+.wbk-signal {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  margin-inline-start: auto;
+  color: var(--text-3);
+  transition: color 150ms var(--ease);
+}
+@media (hover: hover) {
+  .wbk-signal:hover {
+    color: var(--text);
+  }
+}
+.wbk-signal + .wbk-new {
+  margin-inline-start: 6px;
+}
+
+/* "Only run if": the column list can get long. */
+.wbk-runif-pop {
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+}

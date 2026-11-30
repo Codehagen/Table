@@ -1,0 +1,284 @@
+/*
+ * The command palette (⌘K). Centered near the top, about 20% down. Tokens from
+ * shell.css: the palette lives inside .app-shell. In and out with opacity and a
+ * small scale, never during keyboard navigation in the list.
+ */
+
+.pal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--scrim);
+  transition: opacity 150ms var(--ease);
+}
+.pal-backdrop[data-starting-style],
+.pal-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.pal {
+  position: fixed;
+  top: min(20vh, 180px);
+  right: 0;
+  left: 0;
+  z-index: calc(var(--z-dialog) + 1);
+  display: flex;
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100svh - min(20vh, 180px) - 16px);
+  flex-direction: column;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-size: var(--fs);
+  outline: none;
+  transform-origin: 50% 0;
+  transition:
+    opacity 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+.pal[data-starting-style],
+.pal[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+.pal[data-ending-style] {
+  transition-duration: 110ms;
+}
+
+.pal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pal-cmd {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.pal-crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 14px 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.pal-crumb-name {
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pal-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.pal-field-icon {
+  flex-shrink: 0;
+  color: var(--text-4);
+}
+.pal-input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+/* --text-4 is for icons only; text must hold 4.5:1. */
+.pal-input::placeholder {
+  color: var(--text-3);
+}
+@media (pointer: coarse) {
+  .pal-input {
+    font-size: 16px;
+  }
+}
+
+.pal-list {
+  /* Search rebuilds the list on every keystroke; keep the reflow inside the list. */
+  contain: layout paint;
+  min-height: 0;
+  max-height: min(420px, 56svh);
+  flex: 1;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 28px 4px;
+}
+.pal-group + .pal-group {
+  margin-top: 4px;
+}
+.pal-group-label {
+  padding: 8px 10px 4px;
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+}
+
+.pal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  cursor: default;
+  outline: none;
+  white-space: nowrap;
+}
+/* No transition: the highlight moves instantly, also with the pointer. */
+.pal-item[data-highlighted] {
+  background: var(--surface-3);
+}
+.pal-item[data-disabled] {
+  color: var(--text-3);
+}
+.pal-item[data-danger] {
+  color: var(--red);
+}
+.pal-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+}
+.pal-icon.pico {
+  color: var(--c);
+}
+.pal-item[data-danger] .pal-icon {
+  color: inherit;
+}
+.pal-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pal-prefix {
+  color: var(--text-3);
+}
+.pal-hint {
+  min-width: 0;
+  max-width: 40%;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+}
+.pal-item > .pal-kbd {
+  user-select: none;
+  margin-inline-start: auto;
+}
+.pal-hint + .pal-kbd {
+  user-select: none;
+  margin-inline-start: 0;
+}
+
+.pal-kbd {
+  user-select: none;
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.pal-empty {
+  padding: 28px 14px 30px;
+  color: var(--text-3);
+  text-align: center;
+}
+.pal-empty-hint {
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.pal-fav {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  margin-inline-start: -4px;
+  color: var(--text-4);
+}
+/* Touch: 44px rows, so they can be hit with a finger. */
+@media (pointer: coarse) {
+  .pal-item {
+    height: 44px;
+  }
+}
+/* The region always stays in the DOM (announcements); empty, it takes no space. */
+.pal-empty:empty {
+  padding: 0;
+}
+
+.pal-foot {
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  padding: 0 14px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+}
+.pal-foot-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pal-foot-hint .pal-kbd + .pal-kbd {
+  user-select: none;
+  margin-inline-start: -1px;
+}
+@media (pointer: coarse) {
+  .pal-foot {
+    display: none;
+  }
+}
+
+/* Opened or closed with the keyboard: instant. */
+.pal[data-instant],
+.pal-backdrop[data-instant] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pal[data-starting-style],
+  .pal[data-ending-style] {
+    transform: none;
+  }
+}
