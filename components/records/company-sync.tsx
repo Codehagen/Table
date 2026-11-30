@@ -282,10 +282,12 @@ export type CompanySync = ReturnType<typeof useCompanySync>
 /* ───────────── text ───────────── */
 
 const clock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Oslo",
   hour: "2-digit",
   minute: "2-digit",
 })
 const dayMonth = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Oslo",
   day: "numeric",
   month: "short",
 })

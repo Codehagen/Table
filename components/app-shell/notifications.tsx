@@ -51,12 +51,14 @@ import "./notifications.css"
 
 const nb = new Intl.NumberFormat("en-US")
 const klokke = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Oslo",
   hour: "2-digit",
   minute: "2-digit",
 })
-const ukedag = new Intl.DateTimeFormat("en-US", { weekday: "long" })
-const dag = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short" })
+const ukedag = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "Europe/Oslo" })
+const dag = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "Europe/Oslo" })
 const dagAar = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Oslo",
   day: "numeric",
   month: "short",
   year: "numeric",

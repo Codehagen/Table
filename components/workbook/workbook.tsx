@@ -273,6 +273,7 @@ export type WorkbookProps = {
 
 /** "Nov 28". */
 const signalDatoFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Oslo",
   day: "numeric",
   month: "short",
 })

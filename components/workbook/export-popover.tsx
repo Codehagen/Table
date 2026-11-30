@@ -63,6 +63,7 @@ function since(iso: string) {
   const t = Math.round(min / 60)
   if (t < 24) return `${t}h ago`
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Oslo",
     day: "numeric",
     month: "short",
     hour: "2-digit",
