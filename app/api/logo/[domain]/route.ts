@@ -22,9 +22,11 @@ export async function GET(
   }).catch(() => null)
 
   if (!res?.ok) {
+    // Short cache: a slow or failed lookup is often temporary, and a day-long
+    // cached miss would leave the company without a logo until tomorrow.
     return new Response(null, {
       status: 204,
-      headers: { "Cache-Control": "public, max-age=86400, s-maxage=86400" },
+      headers: { "Cache-Control": "public, max-age=600, s-maxage=600" },
     })
   }
 
