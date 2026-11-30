@@ -16,7 +16,7 @@ import { subscribe, type SubscribeState } from "@/app/actions"
 
 import "./showcase.css"
 
-export const REPO_URL = "https://github.com/codehagen/signalt-table"
+export const REPO_URL = "https://github.com/Codehagen/Table"
 export const AUTHOR_URL = "https://github.com/codehagen"
 
 export function UpdatesBar() {
