@@ -16,10 +16,13 @@ export async function GET(
   if (!DOMAIN.test(domain))
     return new Response("Invalid domain", { status: 400 })
 
-  const res = await fetch(`https://icons.duckduckgo.com/ip3/${domain}.ico`, {
-    next: { revalidate: 60 * 60 * 24 * 7 },
-    signal: AbortSignal.timeout(4000),
-  }).catch(() => null)
+  // DuckDuckGo first, Google's favicon service if it has nothing. The CDN
+  // caches the result (Cache-Control below), so the fetches themselves skip
+  // Next's data cache: a failed lookup must not be kept for a week.
+  const res = await firstOk([
+    `https://icons.duckduckgo.com/ip3/${domain}.ico`,
+    `https://www.google.com/s2/favicons?domain=${domain}&sz=64`,
+  ])
 
   if (!res?.ok) {
     // Short cache: a slow or failed lookup is often temporary, and a day-long
@@ -39,4 +42,15 @@ export async function GET(
         "public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400",
     },
   })
+}
+
+async function firstOk(urls: string[]) {
+  for (const url of urls) {
+    const res = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => null)
+    if (res?.ok) return res
+  }
+  return null
 }
