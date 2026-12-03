@@ -1,0 +1,76 @@
+.demo {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  background: #fff;
+  color: #1c1b19;
+}
+
+.demo-head {
+  padding: 16px 20px 12px;
+}
+
+.demo-head h1 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.demo-head p {
+  margin-top: 4px;
+  max-width: 68ch;
+  color: #5c5852;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.demo-install {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.demo-frame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid #e6e2da;
+}
+
+.demo-table {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.demo-addrow {
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.dark .demo {
+  background: #151513;
+  color: #f4f1ea;
+}
+
+.dark .demo-head p {
+  color: #b7b1a8;
+}
+
+.dark .demo-frame {
+  border-top-color: #34322c;
+}
+
+@media (max-width: 800px) {
+  .demo-frame {
+    flex-direction: column;
+  }
+
+  .demo-frame .agent-chat {
+    width: auto;
+    min-height: 280px;
+    border-left: 0;
+    border-top: 1px solid var(--agent-line, #e4e0d8);
+  }
+}

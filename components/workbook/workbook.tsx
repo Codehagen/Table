@@ -36,6 +36,7 @@ import {
   RefreshIcon,
   SearchList01Icon,
   FilterHorizontalIcon,
+  Location01Icon,
   Tag01Icon,
   Tick02Icon,
   TextIcon,
@@ -139,9 +140,23 @@ import {
 } from "@/components/records/company-sheet"
 import {
   RecordTable,
+  type ColumnFilter,
   type RecordColumn,
   type RowMenuTarget,
+  type SortState,
 } from "@/components/records/record-table/record-table"
+import { AgentChat } from "@/components/webmcp/agent-chat"
+import {
+  visibleRows,
+  type AgentColumn,
+  type AgentFilter,
+  type AgentRow,
+  type AgentSort,
+} from "@/lib/webmcp/table-agent"
+import {
+  useScrollSortedColumn,
+  useTableWebMCP,
+} from "@/lib/webmcp/use-table-webmcp"
 import { Sheet, SheetTab, SheetTabPanel } from "@/components/sheet/sheet"
 import { faser, nok, type Company } from "@/lib/demo/companies"
 import { sync } from "@/lib/demo/sync"
@@ -327,10 +342,23 @@ export function Workbook({
   const [details, setDetails] = useState<Record<string, CompanyDetails>>({})
   const [view, setView] = useState<View>("standard")
   const [onlyEmail, setOnlyEmail] = useState(false)
+  const [query, setQuery] = useState("")
   const [sort, setSort] = useState<"ingen" | "navn" | "omsetning" | "passer">(
     "ingen"
   )
-  const [query, setQuery] = useState("")
+  // Column filters and sort the agent (and the table's own chips) control.
+  const [filters, setFilters] = useState<ColumnFilter[]>([])
+  const [columnSort, setColumnSort] = useState<SortState>(null)
+  const rowsRef = useRef(rows)
+  const filtersRef = useRef(filters)
+  const sortRef = useRef(columnSort)
+  const queryRef = useRef(query)
+  useEffect(() => {
+    rowsRef.current = rows
+    filtersRef.current = filters
+    sortRef.current = columnSort
+    queryRef.current = query
+  })
   const [autoRun, setAutoRun] = useState(true)
   const [selection, setSelection] = useState<string[]>([])
   const [open, setOpen] = useState(false)
@@ -343,7 +371,27 @@ export function Workbook({
   const [flowOpen, setFlowOpen] = useState(defaultFlowOpen)
   const [flowExpanded, setFlowExpanded] = useState(false)
   // The column order is owned here, so the flow can read it and move things in it.
-  const [order, setOrder] = useState<string[]>(data.columnOrder)
+  const [order, setOrder] = useState<string[]>(() => {
+    const base = data.columnOrder.includes("kommune")
+      ? [...data.columnOrder]
+      : (() => {
+          const at = data.columnOrder.indexOf("orgnr")
+          if (at === -1) return ["kommune", ...data.columnOrder]
+          return [
+            ...data.columnOrder.slice(0, at + 1),
+            "kommune",
+            ...data.columnOrder.slice(at + 1),
+          ]
+        })()
+    // City and revenue sit together so a filter-and-sort is visible at once.
+    const revenueAt = base.indexOf("omsetning")
+    const cityAt = base.indexOf("kommune")
+    if (revenueAt !== -1 && cityAt !== -1 && revenueAt !== cityAt + 1) {
+      base.splice(revenueAt, 1)
+      base.splice(base.indexOf("kommune") + 1, 0, "omsetning")
+    }
+    return base
+  })
   const [autoNew, setAutoNew] = useState(() => !!data.autoRun.epost)
   // "Only run if" per column, from the columns' config.
   const [runIf, setRunIfState] = useState<Record<string, RunIf>>(data.runIf)
@@ -1013,16 +1061,17 @@ export function Workbook({
       if (view === "signaler" && !r.signal) return false
       return true
     })
-    if (sort === "ingen") return list
+    // The agent's sort is applied by RecordTable. The toolbar sort is the other path.
+    if (columnSort || sort === "ingen") return list
     return [...list].sort((a, b) => {
       if (sort === "navn")
         return a.company.navn.localeCompare(b.company.navn, "en")
       if (sort === "omsetning") return b.company.omsetning - a.company.omsetning
       return b.company.fit - a.company.fit
     })
-  }, [rows, query, onlyEmail, view, sort])
+  }, [rows, query, onlyEmail, view, sort, columnSort])
 
-  const totalCols = 4 + extraInputs.length + enrich.length
+  const totalCols = 5 + extraInputs.length + enrich.length
   const doneCells = rows.reduce(
     (n, r) =>
       n +
@@ -1765,6 +1814,15 @@ export function Workbook({
         cell: (r) => <span className="wbk-mono">{r.company.orgnr}</span>,
       },
       {
+        id: "kommune",
+        header: "City",
+        icon: Location01Icon,
+        type: "text",
+        width: 130,
+        editable: true,
+        accessor: (r) => r.company.kommune,
+      },
+      {
         id: "fase",
         header: "Stage",
         icon: Tag01Icon,
@@ -1800,9 +1858,10 @@ export function Workbook({
       format: (n: number) => `NOK ${nok.format(n)}M`,
       width: c.width,
       accessor: (r) => {
+        // Revenue is already on the company, so filters and sort work before the column is run.
+        if (c.key === "omsetning") return r.company.omsetning
         const cell = r.cells[c.key]
         if (!filled(cell)) return null
-        if (c.key === "omsetning") return r.company.omsetning
         return cell?.v ?? ""
       },
       cell: (r) => {
@@ -1817,14 +1876,20 @@ export function Workbook({
               Waiting
             </span>
           )
+        const knownRevenue =
+          c.key === "omsetning" && !filled(cell) && statusOf(cell) !== "run"
         return (
           <>
             <FreshTint key={cell?.at} at={cell?.at} />
             <EnrichmentValue
               // A key separate from FreshTint next to it (same timestamp).
               key={`verdi-${cell?.at ?? "ingen"}`}
-              state={stateOf[statusOf(cell)]}
-              value={cell?.v}
+              state={knownRevenue ? "value" : stateOf[statusOf(cell)]}
+              value={
+                knownRevenue
+                  ? `NOK ${nok.format(r.company.omsetning)}M`
+                  : cell?.v
+              }
               source={cell?.src && sourceLabel(cell.src)}
               at={cell?.at}
               previous={cell?.prev}
@@ -2341,11 +2406,155 @@ export function Workbook({
     chain: t.plan.steps.map((st) => st.label).join(", "),
   }))
 
+  const cities = useMemo(
+    () =>
+      [...new Set(rows.map((r) => r.company.kommune).filter(Boolean))].sort(
+        (a, b) => a.localeCompare(b, "nb")
+      ),
+    [rows]
+  )
+  const agentColumns = useMemo<AgentColumn[]>(
+    () => [
+      {
+        id: "navn",
+        header: "Company",
+        type: "text",
+        aliases: ["name", "company", "selskap", "firma"],
+      },
+      {
+        id: "domene",
+        header: "Domain",
+        type: "domain",
+        aliases: ["domain", "website", "nettside"],
+      },
+      {
+        id: "orgnr",
+        header: "Org no.",
+        type: "text",
+        aliases: ["org", "orgnr", "organisasjonsnummer"],
+      },
+      {
+        id: "kommune",
+        header: "City",
+        type: "text",
+        aliases: ["city", "by", "location", "sted"],
+        values: cities,
+      },
+      {
+        id: "fase",
+        header: "Stage",
+        type: "tag",
+        aliases: ["stage", "fase", "status"],
+        values: [...faser],
+      },
+      {
+        id: "omsetning",
+        header: "Revenue",
+        type: "currency",
+        aliases: ["revenue", "arr", "turnover"],
+      },
+    ],
+    [cities]
+  )
+  const projectRow = (r: WRow): AgentRow => ({
+    id: r.id,
+    navn: r.company.navn,
+    domene: r.company.domene,
+    orgnr: r.company.orgnr,
+    kommune: r.company.kommune,
+    fase: r.company.fase,
+    omsetning: r.company.omsetning,
+  })
+  const agent = useTableWebMCP({
+    columns: agentColumns,
+    getSnapshot: () => {
+      const q = queryRef.current.trim().toLowerCase()
+      const source = rowsRef.current.filter((r) => {
+        if (!q) return true
+        const c = r.company
+        return `${c.navn} ${c.domene} ${c.orgnr}`.toLowerCase().includes(q)
+      })
+      return {
+        rows: source.map(projectRow),
+        filters: filtersRef.current,
+        sort: sortRef.current,
+      }
+    },
+    setFilters: (next: AgentFilter[]) => {
+      filtersRef.current = next
+      setFilters(next)
+    },
+    setSort: (next: AgentSort) => {
+      sortRef.current = next
+      setColumnSort(next)
+      // The toolbar sort would reorder the rows again. Leave that path off.
+      setSort("ingen")
+    },
+    addRow: (values) => {
+      const text = (key: string) => {
+        const value = values[key]
+        return value == null ? "" : String(value)
+      }
+      const num = (key: string) =>
+        typeof values[key] === "number" ? (values[key] as number) : 0
+      const id = crypto.randomUUID()
+      const company = emptyCompany(id)
+      company.navn = text("navn")
+      company.domene = text("domene")
+      company.orgnr = text("orgnr")
+      company.kommune = text("kommune")
+      company.fase = (text("fase") || "New") as WRow["company"]["fase"]
+      company.omsetning = num("omsetning")
+      company.ansatte = num("ansatte")
+      const row: WRow = {
+        id,
+        company,
+        extra: {},
+        cells: Object.fromEntries(
+          enrich.map((c) => [
+            c.key,
+            c.key === "omsetning" && company.omsetning
+              ? {
+                  s: "ok" as const,
+                  v: `NOK ${nok.format(company.omsetning)}M`,
+                  src: "Regnskap",
+                }
+              : { s: "idle" as const },
+          ])
+        ),
+      }
+      const next = [...rowsRef.current, row]
+      rowsRef.current = next
+      setRows(next)
+      return projectRow(row)
+    },
+  })
+  useScrollSortedColumn(columnSort)
+  const agentShown = visibleRows(
+    {
+      rows: rows.map(projectRow),
+      filters,
+      sort: columnSort,
+    },
+    agentColumns
+  )
+
   const showFlow = hasSources || enrich.length > 0
 
   return (
     <ChatOpenProvider>
-      <TablePage className="wbk-root">
+      <TablePage
+        className="wbk-root"
+        data-table-agent=""
+        data-visible={agentShown.length}
+        data-sort={
+          columnSort ? `${columnSort.columnId}:${columnSort.direction}` : ""
+        }
+        data-filters={filters
+          .map((filter) => `${filter.columnId}:${filter.operator}:${filter.value}`)
+          .join("|")}
+        data-first={String(agentShown[0]?.navn ?? "")}
+      >
         <WorkbookToolbar
           autoRun={autoRun}
           onAutoRunChange={setAutoRun}
@@ -2361,7 +2570,11 @@ export function Workbook({
           onlyEmail={onlyEmail}
           onOnlyEmailChange={setOnlyEmail}
           sort={sort}
-          onSortChange={setSort}
+          onSortChange={(next) => {
+            setSort(next)
+            sortRef.current = null
+            setColumnSort(null)
+          }}
           query={query}
           onQueryChange={setQuery}
           enrichmentsOpen={
@@ -2411,6 +2624,17 @@ export function Workbook({
               data={visible}
               getRowId={(r) => r.id}
               columns={columns}
+              filters={filters}
+              onFiltersChange={(next) => {
+                filtersRef.current = next
+                setFilters(next)
+              }}
+              sort={columnSort}
+              onSortChange={(next) => {
+                sortRef.current = next
+                setColumnSort(next)
+                if (next) setSort("ingen")
+              }}
               hiddenColumns={hidden}
               onHiddenColumnsChange={setHidden}
               columnOrder={columnOrder}
@@ -2444,6 +2668,11 @@ export function Workbook({
                         setQuery("")
                         setView("standard")
                         setOnlyEmail(false)
+                        filtersRef.current = []
+                        sortRef.current = null
+                        setFilters([])
+                        setColumnSort(null)
+                        setSort("ingen")
                       }}
                     >
                       Show all rows
@@ -2459,7 +2688,8 @@ export function Workbook({
                   col === "navn" ||
                   col === "domene" ||
                   col === "orgnr" ||
-                  col === "fase"
+                  col === "fase" ||
+                  col === "kommune"
                 )
                   commitCompany(id, col as CompanyField, v)
                 else {
@@ -2749,6 +2979,14 @@ export function Workbook({
             <Sheet open={open} onOpenChange={setOpen}>
               {sheetContent}
             </Sheet>
+            <AgentChat
+              variant="dock"
+              webmcp={agent.webmcp}
+              generation={agent.generation}
+              definitions={agent.definitions}
+              callTool={agent.callTool}
+              modelContext={agent.modelContext}
+            />
           </TablePageStage>
         </ChatLayout>
 

@@ -1,0 +1,151 @@
+.agent-chat {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  min-width: 280px;
+  min-height: 0;
+  border-left: 1px solid var(--agent-line, #e4e0d8);
+  background: var(--agent-bg, #faf9f6);
+  color: var(--agent-text, #1c1b19);
+  font-size: 13px;
+}
+
+.agent-dock {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  width: min(360px, calc(100% - 24px));
+  max-height: min(480px, 70%);
+  border: 1px solid var(--agent-line, #e4e0d8);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(28 27 25 / 12%);
+}
+
+.agent-launch {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  border: 1px solid #d9d4cb;
+  border-radius: 999px;
+  background: #1c1b19;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.agent-head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+}
+
+.agent-title {
+  font-weight: 600;
+}
+
+.agent-status,
+.agent-hint,
+.agent-tool {
+  color: #6b6560;
+  line-height: 1.4;
+}
+
+.agent-close,
+.agent-form button,
+.agent-suggest {
+  border: 1px solid #d9d4cb;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.agent-close {
+  padding: 4px 8px;
+}
+
+.agent-log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agent-msg p {
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+
+.agent-user p {
+  background: #1c1b19;
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.agent-tool {
+  font-size: 12px;
+}
+
+.agent-error {
+  color: #8f2d2d;
+}
+
+.agent-suggest {
+  margin: 0 14px 8px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.agent-suggest:disabled,
+.agent-form button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.agent-form {
+  display: flex;
+  gap: 6px;
+  padding: 0 14px 12px;
+}
+
+.agent-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #d9d4cb;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.agent-form button {
+  padding: 8px 10px;
+}
+
+.dark .agent-chat,
+.dark .agent-dock {
+  --agent-bg: #1a1917;
+  --agent-text: #f4f1ea;
+  --agent-line: #34322c;
+}
+
+.dark .agent-form input,
+.dark .agent-suggest,
+.dark .agent-close,
+.dark .agent-form button {
+  background: #242320;
+  color: #f4f1ea;
+  border-color: #3a3833;
+}
