@@ -62,11 +62,70 @@ function prepare(src: typeof raw) {
     if (!c.telefon && !miss("telefon"))
       c.telefon = `+47 9${hash(r.id + "t") % 10}${hash(r.id + "u") % 10} ${String(hash(r.id) % 100).padStart(2, "0")} ${String(hash(r.id + "p") % 1000).padStart(3, "0")}`
     const cells = { ...r.cells }
-    if (i >= DONE_ROWS) for (const k of ENRICH_KEYS) cells[k] = { s: "idle" }
-    else for (const k of ENRICH_KEYS) if (cells[k]?.s === "err") cells[k] = { s: "idle" }
+    if (i >= DONE_ROWS) {
+      for (const k of ENRICH_KEYS) {
+        // Oslo revenue stays visible so a filter + sort has numbers to show.
+        if (k === "omsetning" && c.kommune === "Oslo") continue
+        cells[k] = { s: "idle" }
+      }
+    } else for (const k of ENRICH_KEYS) if (cells[k]?.s === "err") cells[k] = { s: "idle" }
     return { ...r, company: c, cells }
   })
-  return { ...src, view: { ...src.view, rows } }
+  return { ...src, view: { ...src.view, rows: [...rows, ...osloCompanies(rows[0]!)] } }
+}
+
+/**
+ * Extra Oslo firms. The snapshot only has two, which is thin once the agent
+ * filters to the city and sorts by revenue.
+ */
+function osloCompanies(template: (typeof raw.view.rows)[number]) {
+  const firms = [
+    ["Helsfyr Programvare AS", "helsfyr.no", 310.8, 54],
+    ["Bjørvika Eiendom AS", "bjorvika.no", 246, 38],
+    ["Skøyen Industri AS", "skoyen-industri.no", 154.2, 61],
+    ["Sinsen Logistikk AS", "sinsen-logistikk.no", 132, 44],
+    ["Frogner Advokat AS", "frogner-advokat.no", 88.4, 17],
+    ["Tjuvholmen Media AS", "tjuvholmen.no", 67.3, 23],
+    ["Majorstuen Klinikk AS", "majorstuen-klinikk.no", 41.7, 19],
+    ["Grünerløkka Design AS", "grunerlokka.no", 18.2, 8],
+    ["Vulkan Frokost AS", "vulkan-frokost.no", 15.1, 14],
+    ["Nordre Aker Rådgivning AS", "nordre-aker.no", 11.6, 6],
+  ] as const
+  return firms.map(([navn, domene, omsetning, ansatte], i) => {
+    const row = structuredClone(template)
+    const id = `demo-oslo-${i + 1}`
+    row.id = id
+    row.fresh = false
+    delete row.signal
+    const fase = (["New", "Qualified", "In talks", "Proposal sent", "Won"] as const)[i % 5]
+    row.company = {
+      ...row.company,
+      id,
+      navn,
+      domene,
+      kommune: "Oslo",
+      fylke: "Oslo",
+      omsetning,
+      ansatte,
+      orgnr: `930 100 10${i}`,
+      dagligLeder: null,
+      epost: null,
+      epostStatus: "not found",
+      telefon: null,
+      fase,
+      sistKontakt: "Never",
+    }
+    // Don't inherit the template company's enriched email, CEO or phone.
+    row.cells = Object.fromEntries(
+      Object.keys(row.cells).map((key) => [
+        key,
+        key === "omsetning"
+          ? { s: "ok" as const, v: `NOK ${omsetning}M`, src: "Regnskap", ms: 180, kr: 1 }
+          : { s: "idle" as const },
+      ])
+    )
+    return row
+  })
 }
 
 export const snapshot = prepare(raw)
